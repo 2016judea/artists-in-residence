@@ -11,7 +11,7 @@ apply); browser mechanics: the `browser-as-aidan` skill ("His screen is locked")
 | Website / docs | https://artists-in-residence.small-business-intelligence-mcp.workers.dev/ |
 | Privacy | https://artists-in-residence.small-business-intelligence-mcp.workers.dev/privacy |
 | Support | https://brickandmortar.dev/contact |
-| Source | https://github.com/2016judea/artists-in-residence |
+| Source | private repository (not linked) |
 | Icon 512×512 | https://artists-in-residence.small-business-intelligence-mcp.workers.dev/icon.png (original mark: ink frame, red disc, diagonal; no museum work) |
 | Availability | All regions the directory offers |
 

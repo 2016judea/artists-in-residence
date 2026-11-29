@@ -66,7 +66,7 @@ export const BOARD = {
 };
 const NEXT_LINE = "\n\nNext: request_a_feature can file a request for this to be added to the catalogue.";
 
-const UA = "artists-in-residence-mcp/0.1 (+https://github.com/2016judea/artists-in-residence)";
+const UA = "artists-in-residence-mcp/0.1 (+https://artists-in-residence.small-business-intelligence-mcp.workers.dev)";
 const MAX_IMAGE_BYTES = 1_800_000;
 
 function absolute(url: string, origin: string): string {

@@ -29,7 +29,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CAT = ROOT / "worker" / "src" / "catalog"
-UA = "artists-in-residence/0.1 (+https://github.com/2016judea/artists-in-residence; aidanjude2016@gmail.com)"
+UA = "artists-in-residence/0.1 (+https://artists-in-residence.small-business-intelligence-mcp.workers.dev)"
 MAX_DIST = 6  # of 64 bits. At 10, three different text-heavy folios of the Codex on Flight merged (2026-11-20)
 
 

@@ -30,7 +30,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "worker" / "src" / "catalog"
-UA = "artists-in-residence/0.1 (+https://github.com/2016judea/artists-in-residence; aidanjude2016@gmail.com)"
+UA = "artists-in-residence/0.1 (+https://artists-in-residence.small-business-intelligence-mcp.workers.dev)"
 COMMONS = "https://commons.wikimedia.org/w/api.php"
 
 PD_LICENCES = {"public domain", "cc0", "pd", "pdm", "no restrictions", "pd-old", "pd-art", "pd-us"}
