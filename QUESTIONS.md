@@ -53,3 +53,13 @@ list is shown and described, so a door always comes back with a picture when one
 | print it / buy a print | "can I order a print of this" | not a store; Substack in Print is the printing product |
 | higher resolution | "a 300 dpi version" | every result links the institution's full-resolution file; no door ranks by pixel size |
 | similar works | "more like this one" | no similarity index; search by the work's subject instead |
+
+## The request board (2026-11-27)
+
+| theme | user's words | tool | basis |
+|---|---|---|---|
+| can you add X | "can you add …", "I wish it did …", "does it support …" (when it does not) | `request_a_feature`; `list_feature_requests` and `upvote_feature_request` when it is already asked for | inferred (heistclips' board: requests arrive through the connector) |
+| this is broken | "that's wrong", "the link doesn't work", "it errored" | `report_a_bug` | inferred |
+| what else do you make | "do you have one for …", "what other connectors are there" | `other_brick_and_mortar_connectors` | inferred |
+
+A `found: false` or out-of-coverage result names `request_a_feature` in its `next`.

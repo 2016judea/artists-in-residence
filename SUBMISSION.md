@@ -165,3 +165,21 @@ Testing (563 chars):
 
 > No account or credentials needed. Add the MCP URL as a remote server, then try: 1) "Show me Leonardo da Vinci's designs for flying machines." -> leonardo_da_vinci shows 'Design for a flying machine' (c. 1488) as an image with credit and licence. 2) "How should I credit the Vitruvian Man in a slide deck?" -> how_to_credit_artwork: public domain, Gallerie dell'Accademia, Venice, and the credit line. 3) "Find Lewis Hine's child labor photographs taken in cotton mills." -> child_labor_photographs lists matching photographs, each with its credit and source page.
 
+## Request board tools added 2026-11-27
+
+Five more tools, the same five on every Brick & Mortar connector. They read and write the shared public board at
+https://brickandmortar.dev/requests (connector slug `artists-in-residence`). No model runs on our side.
+
+| tool | title | hints |
+|---|---|---|
+| `request_a_feature` | Request a feature | write, not destructive, open world |
+| `report_a_bug` | Report a bug | write, not destructive, open world |
+| `list_feature_requests` | List feature requests | read only |
+| `upvote_feature_request` | Upvote a feature request | write, not destructive, idempotent |
+| `other_brick_and_mortar_connectors` | Other Brick & Mortar connectors | read only |
+
+A request or bug is filed only when the person asks for it or agrees to it. The title is posted publicly in their
+words; a contact goes to the builder and is not shown. `other_brick_and_mortar_connectors` returns names, what each
+answers and directory links: no prices, plans or checkout links.
+
+The tool list filed with each directory predates these five. The listings are out of date until they are synced.

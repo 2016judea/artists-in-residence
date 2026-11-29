@@ -9,7 +9,7 @@
     "dev": "npm run assets && wrangler dev",
     "deploy": "npm run assets && wrangler deploy",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types test/search.test.ts",
+    "test": "node --experimental-strip-types test/search.test.ts && node --test test/board.test.mjs",
     "live": "node scripts/live_cases.mjs"
   },
   "dependencies": {

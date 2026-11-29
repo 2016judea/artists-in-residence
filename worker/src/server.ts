@@ -3,6 +3,7 @@ import type { CallToolResult } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { search, tokens, type Catalog, type Work } from "./search.js";
 import { admit, note, type UsageEnv } from "./usage.js";
+import { BOARD_TOOL_NAMES, boardInstructions, boardTools, callBoardTool, zodShape } from "./board.js";
 import artistsMeta from "./catalog/artists.json";
 import leonardo from "./catalog/leonardo-da-vinci.json";
 import newton from "./catalog/isaac-newton.json";
@@ -14,6 +15,8 @@ export interface Env extends UsageEnv {
   ASSETS: Fetcher;
   /** OpenAI app domain check token, served at /.well-known/openai-apps-challenge (Worker secret). */
   OPENAI_APPS_CHALLENGE?: string;
+  /** Lets request_a_feature, report_a_bug and upvote_feature_request write to the shared board (Worker secret). */
+  MCP_FEEDBACK_TOKEN?: string;
 }
 
 interface ArtistMeta {
@@ -50,7 +53,18 @@ const INSTRUCTIONS =
   "Shortcuts for common questions: public_domain_art_about (any subject, all five artists), how_to_credit_artwork, " +
   "art_from_year, artwork_of_the_day, and theme doors (child_labor_photographs, neuron_drawings, " +
   "leonardo_anatomy_drawings, leonardo_inventions, constructivist_posters). " +
-  INDEPENDENCE;
+  INDEPENDENCE +
+  " " +
+  boardInstructions(NAME);
+
+// The shared request board and connector catalog (board.js; contract in bricks/docs/REQUESTS_CONTRACT.md).
+export const BOARD = {
+  slug: "artists-in-residence",
+  product: NAME,
+  adds: "an artist, a collection or a kind of search it has no tool for",
+  breaks: "a picture that did not load, a wrong credit or licence, a search that missed a work",
+};
+const NEXT_LINE = "\n\nNext: request_a_feature can file a request for this to be added to the catalogue.";
 
 const UA = "artists-in-residence-mcp/0.1 (+https://github.com/2016judea/artists-in-residence)";
 const MAX_IMAGE_BYTES = 1_800_000;
@@ -153,7 +167,7 @@ function artistTool(server: McpServer, env: Env, a: ArtistMeta, origin: string) 
           : r.matched === "closest"
             ? `No work by ${a.name} matches "${subject}" exactly. Closest by tag (${r.works.length}):`
             : subject
-              ? `No work by ${a.name} matches "${subject}". Highlights instead (${r.works.length}):`
+              ? `No work by ${a.name} matches "${subject}". Highlights instead (${r.works.length}):${NEXT_LINE}`
               : `Highlights from ${cat.count} public-domain works by ${a.name}:`;
       console.log(JSON.stringify({ ev: "call", tool: a.tool, matched: r.matched, n: r.works.length }));
       if (subject && r.matched !== "exact") await note(env, `${a.tool}:miss`);
@@ -352,7 +366,7 @@ export const DOORS: Door[] = [
 ];
 
 export const DOOR_NAMES = DOORS.map((d) => d.name);
-export const TOOL_NAMES = [...ARTIST_TOOLS, ...DOOR_NAMES];
+export const TOOL_NAMES = [...ARTIST_TOOLS, ...DOOR_NAMES, ...BOARD_TOOL_NAMES];
 
 function registerDoors(server: McpServer, env: Env, origin: string) {
   for (const d of DOORS) {
@@ -371,7 +385,24 @@ function registerDoors(server: McpServer, env: Env, origin: string) {
   }
 }
 
-export function createServer(env: Env, origin: string): McpServer {
+/** request_a_feature, report_a_bug, list_feature_requests, upvote_feature_request, other_brick_and_mortar_connectors. */
+function registerBoard(server: McpServer, env: Env, caller: string) {
+  for (const t of boardTools(BOARD)) {
+    server.registerTool(
+      t.name,
+      { title: t.title, description: t.description, inputSchema: z.object(zodShape(z, t)), annotations: t.annotations },
+      async (args: Record<string, any>): Promise<CallToolResult> => {
+        const gate = await admit(env, t.name);
+        if (!gate.ok) return capped(gate.cap);
+        const out = await callBoardTool(t.name, args, { ...BOARD, token: env.MCP_FEEDBACK_TOKEN, caller });
+        console.log(JSON.stringify({ ev: "call", tool: t.name, ok: out?.ok !== false && out?.found !== false }));
+        return { content: [{ type: "text", text: JSON.stringify(out, null, 1) }] };
+      },
+    );
+  }
+}
+
+export function createServer(env: Env, origin: string, caller = ""): McpServer {
   const server = new McpServer({ name: "artists-in-residence", version: "0.1.0", title: NAME }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
@@ -409,5 +440,6 @@ export function createServer(env: Env, origin: string): McpServer {
 
   for (const a of ARTISTS) artistTool(server, env, a, origin);
   registerDoors(server, env, origin);
+  registerBoard(server, env, caller);
   return server;
 }

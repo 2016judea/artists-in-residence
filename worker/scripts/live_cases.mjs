@@ -34,8 +34,14 @@ const tools = await client.listTools();
 console.log(`tools/list: ${tools.tools.map((t) => t.name).join(", ")}`);
 let fails = 0;
 const check = (c, m) => { console.log(`${c ? "PASS" : "FAIL"} ${m}`); if (!c) fails++; };
-check(tools.tools.every((t) => t.title && t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint === false),
-  "every tool has a title and read-only, non-destructive annotations");
+const BOARD_WRITES = ["request_a_feature", "report_a_bug", "upvote_feature_request"];
+check(tools.tools.every((t) => t.title && t.annotations?.destructiveHint === false && t.annotations?.readOnlyHint === !BOARD_WRITES.includes(t.name)),
+  "every tool has a title and non-destructive annotations; only the three request-board writes are not read-only");
+for (const n of ["list_feature_requests", "other_brick_and_mortar_connectors"]) {
+  const r = await client.callTool({ name: n, arguments: {} });
+  const j = JSON.parse(r.content?.[0]?.text ?? "{}");
+  check(Array.isArray(j.requests) || Array.isArray(j.connectors), `${n} reads the board`);
+}
 
 const la = await client.callTool({ name: "list_artists", arguments: {} });
 check(!la.isError && /Leonardo/.test(la.content[0].text), `list_artists: ${la.content[0].text.split("\n")[0]}`);

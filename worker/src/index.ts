@@ -53,7 +53,9 @@ const worker = {
         originValidationResponse(request, [...localhostAllowedOrigins(), origin]);
       if (rejected) return rejected;
       await logRpc(request, env);
-      return createMcpHandler(() => createServer(env, origin)).fetch(request);
+      // The caller's address is only hashed into a board voter id (one vote per caller); never stored or logged.
+      const caller = request.headers.get("cf-connecting-ip") ?? "";
+      return createMcpHandler(() => createServer(env, origin, caller)).fetch(request);
     }
     return env.ASSETS.fetch(request);
   },
