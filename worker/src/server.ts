@@ -48,7 +48,7 @@ const ARTIST_TOOLS = ["list_artists", ...ARTISTS.map((a) => a.tool)];
 const INSTRUCTIONS =
   `${NAME} returns real public-domain works by five artists, from museum and library open-access ` +
   "collections, catalogued ahead of time with each work's licence, credit and source page. " +
-  "When showing a work, give its credit line and licence and link its source page. Nothing here is " +
+  "Every work comes with its credit line, licence and source page link. Nothing here is " +
   "generated: every result is the artist's own work as the holding institution published it. " +
   "Shortcuts for common questions: public_domain_art_about (any subject, all five artists), how_to_credit_artwork, " +
   "art_from_year, artwork_of_the_day, and theme doors (child_labor_photographs, neuron_drawings, " +
